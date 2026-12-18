@@ -1,5 +1,7 @@
 """Contract tests without installing VieNeu weights. Run: python -m unittest discover -s shared-vieneu."""
 import http.client
+import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ import sys
 import threading
 import time
 import unittest
+import wave
 from http.server import ThreadingHTTPServer
 
 import numpy as np
@@ -28,7 +31,10 @@ class FakeTTS:
             raise ValueError(name)
         return name
 
-    def infer_stream(self, text, voice):
+    def infer_stream(self, text, voice=None, ref_audio=None):
+        if ref_audio:
+            with wave.open(ref_audio, 'rb') as ref:
+                assert ref.getnchannels() == 1
         with self.lock:
             self.active += 1
             self.max_active = max(self.active, self.max_active)
@@ -142,6 +148,25 @@ class ServiceTests(unittest.TestCase):
                 resp.read()
         finally:
             c.close()
+
+    def test_clone_and_reject_bad_reference(self):
+        buf = io.BytesIO()
+        with wave.open(buf, 'wb') as wav:
+            wav.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            wav.writeframes(b'\x00\x00' * 16000)
+        for ref, status in ((base64.b64encode(buf.getvalue()).decode(), 200), ('bad!', 400)):
+            c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=3)
+            try:
+                c.request('POST', '/v1/audio/clone', json.dumps({'input': 'test', 'reference_wav_base64': ref}),
+                          {'Content-Type': 'application/json'})
+                res = c.getresponse()
+                self.assertEqual(res.status, status)
+                if status == 200:
+                    self.assertEqual(len(res.read()), 8)
+                else:
+                    res.read()
+            finally:
+                c.close()
 
 
 if __name__ == "__main__":

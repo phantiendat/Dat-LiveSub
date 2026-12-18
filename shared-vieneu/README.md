@@ -40,3 +40,9 @@ Endpoint tương tự OpenAI speech nhưng chỉ hỗ trợ `pcm`, tốc độ 1
 - Kiểm tra 3 câu ngắn/dài, giọng preset, streaming, offline, và hai client dùng chung.
 - Đo từ lúc nhận câu đến khối PCM đầu (TTFA), độ trễ OCR/ASR → dịch → phát, CPU/GPU/RAM khi chạy cùng oMLX. Chưa có benchmark trên máy anh Đạt.
 - Nếu lỗi, dừng server; không xoá cache/model dùng chung. Chuyển giọng Apple trong app khi cần.
+
+## VoiceStudio (mở rộng tương thích ngược)
+
+Bản service có `clone_wav` trong `/health` hỗ trợ thêm `POST /v1/audio/clone` nhận JSON gồm `input`, `reference_wav_base64` (WAV PCM mono 16-bit, tối đa 8 giây), `priority:"batch"`, trả PCM stream như endpoint cũ. Chỉ clone giọng đã có quyền. Dữ liệu tham chiếu nằm trong file tạm của request và được xóa khi hoàn tất. Không chấp nhận đường dẫn tùy ý từ client.
+
+Client offline gửi `priority:"batch"` cho cả speech và clone. Các request live mặc định được ưu tiên giữa các lần suy luận; không ngắt câu đang chạy. Không nạp model thứ hai. Để nâng cấp, dừng server, sao lưu `service.py` hiện tại rồi chép file mới vào runtime hiện có; chạy `run.sh` offline lại. Không cài lại venv/weights. `/health` cần báo `clone_wav`.
