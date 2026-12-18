@@ -114,13 +114,14 @@ public enum BackendKind: String, CaseIterable, Identifiable {
 
 public enum LocalProvider: String, CaseIterable, Identifiable {
     /// builtin: llama.cpp chạy ngay trong app (cài từ trang Cài đặt model), không cần phần mềm ngoài.
-    case builtin, lmstudio, ollama
+    case builtin, lmstudio, ollama, omlx
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .builtin: return "Tích hợp sẵn"
         case .lmstudio: return "LM Studio"
         case .ollama: return "Ollama"
+        case .omlx: return "oMLX (Gemma 4 E4B)"
         }
     }
     public var defaultBaseURL: String {
@@ -128,6 +129,7 @@ public enum LocalProvider: String, CaseIterable, Identifiable {
         case .builtin: return "http://127.0.0.1:8089/v1"
         case .lmstudio: return "http://localhost:1234/v1"
         case .ollama: return "http://localhost:11434/v1"
+        case .omlx: return "http://127.0.0.1:8000/v1"
         }
     }
     public var defaultModel: String {
@@ -135,11 +137,12 @@ public enum LocalProvider: String, CaseIterable, Identifiable {
         case .builtin: return "local"
         case .lmstudio: return ""
         case .ollama: return "gemma3:4b"
+        case .omlx: return ""
         }
     }
     public var suggestedModels: [String] {
         switch self {
-        case .builtin: return []
+        case .builtin, .omlx: return []
         case .lmstudio: return ["gemma-3-4b-it-qat", "google/gemma-4-12b-qat"]
         case .ollama: return ["gemma3:4b", "qwen2.5:3b", "qwen2.5:7b", "gemma3:12b"]
         }

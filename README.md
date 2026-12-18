@@ -1,3 +1,9 @@
+# Dat-LiveSub
+
+Fork của [TA-LiveSub](https://github.com/AnhNgo18/TA-LiveSub), ưu tiên dịch trực tiếp trên Apple Silicon với oMLX/Gemma 4 E4B 8-bit và dịch vụ VieNeu v3 Turbo dùng chung. Xem [hướng dẫn macOS](mac/README.md) và [dịch vụ VieNeu](shared-vieneu/README.md). Nhánh phát triển, chưa nghiệm thu trên Mac; không yêu cầu tải lại weights từ mỗi app. Bản Windows được giữ nguyên.
+
+## Tài liệu upstream TA-LiveSub
+
 # TA-LiveSub
 
 Dịch phụ đề game và video **theo thời gian thực** sang tiếng Việt rồi đọc lên bằng giọng AI.

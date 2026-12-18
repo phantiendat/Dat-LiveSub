@@ -32,7 +32,7 @@ struct LiveSubApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("TA-LiveSub – Dịch realtime") {
+        WindowGroup("Dat-LiveSub – Dịch realtime") {
             ContentView()
                 .environmentObject(controller)
                 .environmentObject(controller.settings)
@@ -373,6 +373,13 @@ final class AppController: ObservableObject {
 
     @MainActor
     func start() async {
+        if !settings.useRemote && settings.speakEnabled && settings.speakEngine == .vieneu {
+            guard vieneuVoice.isAvailable, await SharedVieneu.healthy() else {
+                engine.setStatus("Chưa kết nối VieNeu dùng chung. Hãy chạy dịch vụ cổng \(SharedVieneu.port), rồi thử lại (hoặc chọn giọng Apple).")
+                return
+            }
+        }
+        applySpeech()
         // "Đọc sub" không dịch: khỏi bật model dịch (nhanh hơn, đỡ tốn RAM).
         let readOnly = settings.mode == .ocr && settings.subtitleAction == .read
         let translator: Translator?

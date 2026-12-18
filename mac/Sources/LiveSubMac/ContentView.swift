@@ -186,6 +186,8 @@ struct SettingsPanel: View {
                             }
                         } else if settings.localProvider == .lmstudio {
                             LMStudioRows()
+                        } else if settings.localProvider == .omlx {
+                            OMLXRows()
                         } else {
                             TextField("Địa chỉ", text: $settings.localBaseURL)
                             ModelField(model: $settings.localModel, suggestions: settings.localProvider.suggestedModels)
@@ -257,15 +259,18 @@ struct SettingsPanel: View {
                                 }
                                 Text(settings.speakEngine == .piper
                                      ? "Piper: rất nhanh (~0.2 giây/câu), chạy offline."
-                                     : "VieNeu-TTS v3 Turbo: tự nhiên nhất, 48 kHz, bắt đầu đọc sau ~0.3–0.5 giây. Lần đầu bật cần ~5 giây để nạp model.")
+                                     : "VieNeu v3 Turbo 48 kHz: streaming qua dịch vụ chung trên Mac; không tải thêm model.")
                                     .font(.caption).foregroundStyle(.secondary)
                             } else {
                                 HStack {
-                                    Text("Chưa cài bộ giọng này, app đang dùng tạm giọng Apple.")
+                                    Text(settings.speakEngine == .vieneu ? "Chưa tìm thấy runtime VieNeu dùng chung. Xem hướng dẫn Cài đặt." : "Chưa cài Piper, app đang dùng tạm giọng Apple.")
                                         .font(.caption).foregroundStyle(.orange)
                                     Button("Cài đặt…") { controller.showSetup = true }.controlSize(.small)
                                 }
                             }
+                        }
+                        if !settings.useRemote && settings.speakEngine == .vieneu {
+                            SharedVoiceStatus()
                         }
                         LabeledContent("Tốc độ") {
                             HStack {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build TA-LiveSub.app (chỉ cần Command Line Tools, không cần Xcode).
+# Build Dat-LiveSub.app (chỉ cần Command Line Tools, không cần Xcode).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,8 +17,7 @@ YAML
   OVERLAY_FLAGS=(-vfsoverlay build-support/overlay.yaml -Xcc -ivfsoverlay -Xcc build-support/overlay.yaml)
 fi
 
-APP=build/TA-LiveSub.app
-rm -rf build/LiveSub.app  # tên cũ
+APP=build/Dat-LiveSub.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -36,10 +35,10 @@ cp THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
 [ -f LICENSE ] && cp LICENSE "$APP/Contents/Resources/"
 # Script giọng đọc: trang Cài đặt model chép chúng vào thư mục dữ liệu người dùng chọn.
 mkdir -p "$APP/Contents/Resources/tts"
-cp data/tts/piper_server.py data/tts/vieneu_server.py "$APP/Contents/Resources/tts/"
+cp data/tts/piper_server.py data/tts/vieneu_bridge.py "$APP/Contents/Resources/tts/"
 # Ký với "designated requirement" cố định theo bundle id, để macOS nhớ quyền
 # (Camera, Ghi màn hình…) qua các lần build lại.
-codesign --force --sign - --identifier local.livesub.translator \
-  -r='designated => identifier "local.livesub.translator"' "$APP" >/dev/null
+codesign --force --sign - --identifier local.datlivesub.translator \
+  -r='designated => identifier "local.datlivesub.translator"' "$APP" >/dev/null
 echo "✓ Xong: $PWD/$APP"
 echo "  Mở bằng: open \"$PWD/$APP\""

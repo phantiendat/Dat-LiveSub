@@ -24,7 +24,7 @@ struct AboutView: View {
         let notices = Self.load("THIRD_PARTY_NOTICES.md")
         let license = Self.load("LICENSE")
         VStack(alignment: .leading, spacing: 10) {
-            Text("TA-LiveSub \(version) · Giấy phép & ghi công").font(.title3.weight(.semibold))
+            Text("Dat-LiveSub \(version) · Giấy phép & ghi công").font(.title3.weight(.semibold))
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(Self.render(notices.isEmpty ? "(Không tìm thấy THIRD_PARTY_NOTICES.md trong app.)" : notices))

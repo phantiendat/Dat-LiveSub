@@ -4,7 +4,7 @@ import Foundation
 import Security
 
 public enum Keychain {
-    static let service = "LiveSub"
+    static let service = "Dat-LiveSub"
 
     public static func set(_ value: String, account: String) {
         let base: [String: Any] = [
@@ -139,8 +139,8 @@ public final class AppSettings: ObservableObject {
         ocrWhere = d.string(forKey: "ocrWhere") ?? "local"
         mode = TranslateMode(rawValue: d.string(forKey: "mode") ?? "") ?? .ocr
         language = SourceLanguage(rawValue: d.string(forKey: "language") ?? "") ?? .english
-        backend = BackendKind(rawValue: d.string(forKey: "backend") ?? "") ?? .api
-        let lp = LocalProvider(rawValue: d.string(forKey: "localProvider") ?? "") ?? .builtin
+        backend = BackendKind(rawValue: d.string(forKey: "backend") ?? "") ?? .local
+        let lp = LocalProvider(rawValue: d.string(forKey: "localProvider") ?? "") ?? .omlx
         localProvider = lp
         localBaseURL = d.string(forKey: "localBaseURL") ?? lp.defaultBaseURL
         localModel = d.string(forKey: "localModel") ?? lp.defaultModel
@@ -174,7 +174,7 @@ public final class AppSettings: ObservableObject {
         splitSpeakerNames = d.object(forKey: "splitSpeakerNames") as? Bool ?? true
         readSpeakerNames = d.object(forKey: "readSpeakerNames") as? Bool ?? false
         characterNames = d.string(forKey: "characterNames") ?? ""
-        speakEngine = SpeechEngineKind(rawValue: d.string(forKey: "speakEngine") ?? "") ?? .piper
+        speakEngine = SpeechEngineKind(rawValue: d.string(forKey: "speakEngine") ?? "") ?? .vieneu
         speakSpeed = d.object(forKey: "speakSpeed") as? Double ?? 1.0
         speakBacklog = BacklogPolicy(rawValue: d.string(forKey: "speakBacklog") ?? "") ?? .speedUp
         speakVolume = d.object(forKey: "speakVolume") as? Double ?? 1

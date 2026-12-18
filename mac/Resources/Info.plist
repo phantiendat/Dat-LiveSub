@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>TA-LiveSub</string>
-    <key>CFBundleDisplayName</key><string>TA-LiveSub</string>
+    <key>CFBundleName</key><string>Dat-LiveSub</string>
+    <key>CFBundleDisplayName</key><string>Dat-LiveSub</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleIdentifier</key><string>local.livesub.translator</string>
+    <key>CFBundleIdentifier</key><string>local.datlivesub.translator</string>
     <key>CFBundleExecutable</key><string>LiveSub</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>3.0.0</string>
@@ -14,10 +14,10 @@
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSCameraUseContinuityCameraDeviceType</key><true/>
-    <key>NSCameraUsageDescription</key><string>TA-LiveSub cần đọc hình từ capture card / camera để quét chữ cần dịch.</string>
-    <key>NSMicrophoneUsageDescription</key><string>TA-LiveSub cần nghe âm thanh từ capture card / micro để dịch lời thoại.</string>
-    <key>NSSpeechRecognitionUsageDescription</key><string>TA-LiveSub dùng nhận dạng giọng nói của Apple để chuyển lời thoại thành chữ.</string>
-    <key>NSLocalNetworkUsageDescription</key><string>TA-LiveSub kết nối máy khác trong mạng nhà: gửi phụ đề sang app TA-LiveSub Overlay, nhờ máy chạy TA-LiveSub Server dịch và đọc, tìm LM Studio.</string>
+    <key>NSCameraUsageDescription</key><string>Dat-LiveSub cần đọc hình từ capture card / camera để quét chữ cần dịch.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Dat-LiveSub cần nghe âm thanh từ capture card / micro để dịch lời thoại.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Dat-LiveSub dùng nhận dạng giọng nói của Apple để chuyển lời thoại thành chữ.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Dat-LiveSub kết nối máy khác trong mạng nhà: gửi phụ đề sang app TA-LiveSub Overlay, nhờ máy chạy TA-LiveSub Server dịch và đọc, tìm LM Studio.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key><true/>

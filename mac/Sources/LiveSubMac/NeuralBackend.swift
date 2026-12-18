@@ -103,8 +103,8 @@ final class NeuralBackend: SpeechBackend {
             script = data.appendingPathComponent("tts/piper_server.py")
             voices = VoiceCatalog.piper(data: data)
         case .vieneu:
-            python = data.appendingPathComponent("tts/vieneu-venv/bin/python")
-            script = data.appendingPathComponent("tts/vieneu_server.py")
+            python = SharedVieneu.python
+            script = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("tts/vieneu_bridge.py")
             voices = VoiceCatalog.vieneu
         }
         io = DispatchQueue(label: "livesub.voice.\(kind)", qos: .userInitiated)
@@ -148,9 +148,6 @@ final class NeuralBackend: SpeechBackend {
     var isAvailable: Bool {
         let fm = FileManager.default
         guard fm.fileExists(atPath: python.path), fm.fileExists(atPath: script.path), !voices.isEmpty else { return false }
-        if kind == .vieneu {
-            return fm.fileExists(atPath: data.appendingPathComponent("models/hf/hub").path)
-        }
         return true
     }
 
@@ -158,16 +155,16 @@ final class NeuralBackend: SpeechBackend {
 
     private func ensureStarted() throws {
         if let process, process.isRunning { return }
-        refreshScript()
+        if kind == .piper { refreshScript() }
         let p = Process()
         p.executableURL = python
         p.arguments = [script.path]
         var env = ProcessInfo.processInfo.environment
-        env["HF_HOME"] = data.appendingPathComponent("models/hf").path   // model VieNeu nằm trong data
-        env["HF_HUB_OFFLINE"] = "1"                                       // không kết nối mạng khi đọc
+        env["HF_HUB_OFFLINE"] = "1"
         env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        if kind == .vieneu { env["DAT_VIENEU_PORT"] = String(SharedVieneu.port) }
         p.environment = env
-        p.currentDirectoryURL = data
+        p.currentDirectoryURL = kind == .vieneu ? script.deletingLastPathComponent() : data
         let inPipe = Pipe(), outPipe = Pipe()
         p.standardInput = inPipe
         p.standardOutput = outPipe

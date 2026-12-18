@@ -10,7 +10,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Cài đặt model & giọng đọc").font(.title2.bold())
-                Text("Tích chọn mục muốn dùng, app tự tải và cài, không cần làm gì thêm. Cần mạng trong lúc tải; tải xong dùng offline hoàn toàn.")
+                Text("Gemma 4 E4B qua oMLX và VieNeu dùng chung được cài ngoài app (xem README). Các mục dưới đây chỉ là tuỳ chọn, không tự tải.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
 
@@ -33,6 +33,10 @@ struct SetupView: View {
                 .padding(6)
             }
 
+            GroupBox("VieNeu dùng chung (không tải trong app)") {
+                Text(SharedVieneu.home.path).font(.caption.monospaced()).textSelection(.enabled)
+                Text("Khởi động dịch vụ rồi bấm Kiểm tra trong mục Giọng. Cổng mặc định: \(SharedVieneu.port).").font(.caption)
+            }
             VStack(spacing: 10) {
                 ForEach(SetupItem.allCases) { item in
                     SetupRow(item: item, setup: setup)

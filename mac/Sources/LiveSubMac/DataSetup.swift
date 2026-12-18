@@ -16,23 +16,14 @@ enum DataLocation {
             || fm.fileExists(atPath: u.appendingPathComponent("models").path)
     }
 
-    /// Tìm theo thứ tự: biến LIVESUB_DATA → thư mục đã chọn → cạnh app (…/LiveSub/data)
-    /// → ~/Desktop/CLOUDE THƯ MỤC LÀM VIỆC/LiveSub/data → đề xuất ~/TA-LiveSub Data.
+    /// Dữ liệu tùy chọn của fork nằm ngoài repo; không tự tìm thư mục bản gốc.
     static func current() -> URL {
         if let env = ProcessInfo.processInfo.environment["LIVESUB_DATA"] { return URL(fileURLWithPath: env) }
         if let saved = UserDefaults.standard.string(forKey: key) {
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: saved, isDirectory: &isDir), isDir.boolValue { return URL(fileURLWithPath: saved) }
         }
-        let besideApp = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("data")
-        let desktop = fm.homeDirectoryForCurrentUser
-            .appendingPathComponent("Desktop/CLOUDE THƯ MỤC LÀM VIỆC/LiveSub/data")
-        for u in [besideApp, desktop] where looksLikeData(u) {
-            set(u)
-            return u
-        }
-        return fm.homeDirectoryForCurrentUser.appendingPathComponent("TA-LiveSub Data")
+        return fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Dat-LiveSub")
     }
 
     static func set(_ u: URL) { UserDefaults.standard.set(u.path, forKey: key) }
@@ -58,7 +49,6 @@ enum Downloads {
     static let gemmaFile = "gemma-3-4B-it-QAT-Q4_0.gguf"
     static let gemma = "https://huggingface.co/lmstudio-community/gemma-3-4B-it-qat-GGUF/resolve/main/\(gemmaFile)"
     static let piperPackage = "piper-tts==1.8.0"
-    static let vieneuPackage = "vieneu==3.8.5"
 
     /// Giọng Piper: (tên file trong models/piper, URL không kèm đuôi, dung lượng .onnx)
     static let piperVoices: [(file: String, url: String, bytes: Int64)] = {
@@ -142,13 +132,12 @@ final class LlamaServer {
 // MARK: - Các mục cài đặt
 
 enum SetupItem: String, CaseIterable, Identifiable {
-    case piper, vieneu, llm
+    case piper, llm
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .piper: return "Giọng Neural nhanh (Piper)"
-        case .vieneu: return "Giọng Neural cao cấp (VieNeu)"
         case .llm: return "Model dịch offline (gemma 3 4B)"
         }
     }
@@ -156,7 +145,6 @@ enum SetupItem: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .piper: return "6 giọng nam/nữ, đọc gần như tức thì."
-        case .vieneu: return "25 giọng tự nhiên nhất, chất lượng 48 kHz."
         case .llm: return "Dịch không cần mạng và không cần LM Studio, ~1–1,5 giây/câu."
         }
     }
@@ -165,7 +153,6 @@ enum SetupItem: String, CaseIterable, Identifiable {
     var bytes: Int64 {
         switch self {
         case .piper: return 510_000_000
-        case .vieneu: return 1_500_000_000
         case .llm: return 2_450_000_000
         }
     }
@@ -177,9 +164,6 @@ enum SetupItem: String, CaseIterable, Identifiable {
         case .piper:
             return has("tts/venv/bin/python") && has("tts/piper_server.py")
                 && Downloads.piperVoices.allSatisfy { has("models/piper/\($0.file).onnx") && has("models/piper/\($0.file).onnx.json") }
-        case .vieneu:
-            return has("tts/vieneu-venv/bin/python") && has("tts/vieneu_server.py")
-                && has("models/hf/hub/models--pnnbao-ump--VieNeu-TTS-v3-Turbo")
         case .llm:
             return LlamaServer.isInstalled(in: d)
         }
@@ -234,7 +218,7 @@ final class SetupManager: ObservableObject {
         for item in SetupItem.allCases {
             states[item] = item.isInstalled(in: root) ? .installed : .notInstalled
         }
-        selected = Set(SetupItem.allCases.filter { states[$0] != .installed })
+        selected = [] // không tải model hoặc runtime ngoài ý muốn
     }
 
     func chooseFolder() {
@@ -248,7 +232,7 @@ final class SetupManager: ObservableObject {
         guard panel.runModal() == .OK, let picked = panel.url else { return }
         // Thư mục trống hoặc đã là thư mục dữ liệu → dùng luôn; còn lại tạo thư mục con riêng cho gọn.
         let empty = ((try? fm.contentsOfDirectory(atPath: picked.path)) ?? []).filter { !$0.hasPrefix(".") }.isEmpty
-        let target = (empty || DataLocation.looksLikeData(picked)) ? picked : picked.appendingPathComponent("TA-LiveSub Data")
+        let target = (empty || DataLocation.looksLikeData(picked)) ? picked : picked.appendingPathComponent("Dat-LiveSub Data")
         try? fm.createDirectory(at: target, withIntermediateDirectories: true)
         DataLocation.set(target)
         root = target
@@ -269,7 +253,6 @@ final class SetupManager: ObservableObject {
                     try fm.createDirectory(at: root, withIntermediateDirectories: true)
                     switch item {
                     case .piper: try await installPiper()
-                    case .vieneu: try await installVieneu()
                     case .llm: try await installLLM()
                     }
                     states[item] = item.isInstalled(in: root) ? .installed : .failed("Cài xong nhưng thiếu file, bấm cài lại.")
@@ -303,26 +286,6 @@ final class SetupManager: ObservableObject {
             let label = "Tải giọng \(i + 1)/\(voices.count)"
             try await download(v.url + ".onnx.json", to: path("models/piper/\(v.file).onnx.json"), approx: 8_000, item: item, label: label)
             try await download(v.url + ".onnx", to: path("models/piper/\(v.file).onnx"), approx: v.bytes, item: item, label: label)
-        }
-    }
-
-    private func installVieneu() async throws {
-        let item = SetupItem.vieneu
-        try await ensurePython(item)
-        try await makeVenv("vieneu-venv", package: Downloads.vieneuPackage, item: item)
-        try copyScript("vieneu_server")
-        // Tạo model một lần để thư viện tự tải về models/hf, rồi đọc thử một câu.
-        let hf = path("models/hf")
-        try fm.createDirectory(at: hf, withIntermediateDirectories: true)
-        let code = """
-        from vieneu import Vieneu
-        tts = Vieneu(mode="v3turbo", precision="fp32")
-        tts.infer("Xin chào.", voice=tts.get_preset_voice(None), show_progress=False)
-        print("ok")
-        """
-        try await withFolderProgress(hf, approx: 600_000_000, item: item, label: "Tải model giọng VieNeu") {
-            try await self.run(self.path("tts/vieneu-venv/bin/python").path, ["-c", code],
-                               env: ["HF_HOME": hf.path, "HF_HUB_DISABLE_TELEMETRY": "1"])
         }
     }
 
