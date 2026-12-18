@@ -1,14 +1,15 @@
 # Dat-LiveSub — macOS (nhánh phát triển local AI)
 
-Fork của [TA-LiveSub](https://github.com/AnhNgo18/TA-LiveSub); giữ giấy phép và ghi công gốc. Bản này ưu tiên Mac Apple Silicon, oMLX và VieNeu dùng chung; chưa phải bản phát hành đã kiểm thử trên Mac.
+Fork của [TA-LiveSub](https://github.com/AnhNgo18/TA-LiveSub); giữ giấy phép và ghi công gốc. Bản này ưu tiên Mac Apple Silicon, oMLX, VieNeu và WhisperX dùng chung; chưa phải bản phát hành đã kiểm thử trên Mac.
 
 ## Chạy trên Mac
 
 1. Khởi động oMLX đã cài trên máy, nạp **Gemma 4 E4B 8-bit**. URL mặc định của app `http://127.0.0.1:8000/v1` có thể sửa theo cấu hình thật. Không tải thêm model từ app.
 2. Cài và khởi động [VieNeu dùng chung](../shared-vieneu/README.md) ở ngoài repo (chỉ khi chủ máy duyệt).
-3. Từ thư mục `mac`: `./build_app.sh`, sau đó `open build/Dat-LiveSub.app`.
-4. Trong Bộ dịch chọn oMLX → Lấy danh sách model → chọn đúng Gemma 4 E4B 8-bit → Thử kết nối. Model ID do server cung cấp, không đoán tên.
-5. Trong Giọng chọn VieNeu → Kiểm tra → thử giọng → Bắt đầu. Nếu đã có phụ đề tiếng Việt, chọn Đọc sub để bỏ qua bước dịch.
+3. Nếu dùng chế độ Âm thanh, cài và khởi động [WhisperX dùng chung](../shared-whisperx/README.md) ngoài repo. Chọn WhisperX mặc định hoặc Apple Speech dự phòng; OCR không cần ASR.
+4. Từ thư mục `mac`: `./build_app.sh`, sau đó `open build/Dat-LiveSub.app`.
+5. Trong Bộ dịch chọn oMLX → Lấy danh sách model → chọn đúng Gemma 4 E4B 8-bit → Thử kết nối. Model ID do server cung cấp, không đoán tên.
+6. Trong Giọng chọn VieNeu → Kiểm tra → thử giọng → Bắt đầu. Nếu đã có phụ đề tiếng Việt, chọn Đọc sub để bỏ qua bước dịch.
 
 Mặc định không chọn tải Piper hoặc Gemma 3 trong trang cài đặt. Các lựa chọn cũ vẫn là tuỳ chọn cho người muốn sử dụng. Bundle ID riêng `local.datlivesub.translator`, không ghi đè app gốc. Windows và giao thức TA-LiveSub Server vẫn giữ nguyên.
 

@@ -46,6 +46,7 @@ public final class AppSettings: ObservableObject {
     /// Khi dùng máy ngoài: quét chữ trên máy này (Apple Vision) hay nhờ máy ngoài quét.
     @Published public var ocrWhere: String { didSet { d.set(ocrWhere, forKey: "ocrWhere") } }
     @Published public var mode: TranslateMode { didSet { d.set(mode.rawValue, forKey: "mode") } }
+    @Published public var asrBackend: ASRBackend { didSet { d.set(asrBackend.rawValue, forKey: "asrBackend") } }
     @Published public var language: SourceLanguage { didSet { d.set(language.rawValue, forKey: "language") } }
     @Published public var backend: BackendKind { didSet { d.set(backend.rawValue, forKey: "backend") } }
 
@@ -138,6 +139,11 @@ public final class AppSettings: ObservableObject {
         remoteHost = d.string(forKey: "remoteHost") ?? ""
         ocrWhere = d.string(forKey: "ocrWhere") ?? "local"
         mode = TranslateMode(rawValue: d.string(forKey: "mode") ?? "") ?? .ocr
+        #if os(macOS)
+        asrBackend = ASRBackend(rawValue: d.string(forKey: "asrBackend") ?? "") ?? .whisperx
+        #else
+        asrBackend = ASRBackend(rawValue: d.string(forKey: "asrBackend") ?? "") ?? .apple
+        #endif
         language = SourceLanguage(rawValue: d.string(forKey: "language") ?? "") ?? .english
         backend = BackendKind(rawValue: d.string(forKey: "backend") ?? "") ?? .local
         let lp = LocalProvider(rawValue: d.string(forKey: "localProvider") ?? "") ?? .omlx

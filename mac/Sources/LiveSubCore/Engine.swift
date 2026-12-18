@@ -22,6 +22,7 @@ public final class TranslatorEngine: ObservableObject {
     private let stabilizer = TextStabilizer()
     private let cache = TranslationCache()
     private let speech = SpeechTranscriber()
+    private let whisperx = SharedWhisperXTranscriber()
     /// Đọc to bản dịch.
     public let speaker = Speaker(backend: AppleSpeechBackend())
     public var speakTranslations = false
@@ -76,6 +77,8 @@ public final class TranslatorEngine: ObservableObject {
     private let lock = NSLock()
     private var frameRunning = false
     private var frameMode: TranslateMode = .ocr
+    private var frameASR: ASRBackend = .apple
+    private var captureExcludesAppAudio = false
     private var frameROI = CGRect(x: 0, y: 0, width: 1, height: 1)
     private var frameLanguage: SourceLanguage = .english
     private var frameAction: SubtitleAction = .translate
@@ -101,6 +104,12 @@ public final class TranslatorEngine: ObservableObject {
         speech.onError = { [weak self] msg in
             DispatchQueue.main.async { self?.statusText = "Nhận giọng nói: \(msg)" }
         }
+        whisperx.onSentence = { [weak self] text in
+            self?.enqueue(text)
+        }
+        whisperx.onError = { [weak self] msg in
+            self?.statusText = msg
+        }
     }
 
     // MARK: - Điều khiển (gọi trên main thread)
@@ -108,7 +117,8 @@ public final class TranslatorEngine: ObservableObject {
     /// - Parameter translator: nil được khi chỉ "Đọc sub" (không cần bật model dịch).
     public func start(mode: TranslateMode, language: SourceLanguage, translator: Translator?,
                       ocrInterval: Double, stableFrames: Int, roi: CGRect, contextLines: Int,
-                      action: SubtitleAction = .translate, autoROI: Bool = false) {
+                      action: SubtitleAction = .translate, autoROI: Bool = false,
+                      asrBackend: ASRBackend = .apple, excludesAppAudio: Bool = false) {
         self.translator = translator
         self.action = mode == .audio ? .translate : action
         self.language = language
@@ -124,6 +134,8 @@ public final class TranslatorEngine: ObservableObject {
         lock.lock()
         frameRunning = true
         frameMode = mode
+        frameASR = asrBackend
+        captureExcludesAppAudio = excludesAppAudio
         frameROI = roi
         frameAutoROI = autoROI
         frameLanguage = language
@@ -133,7 +145,12 @@ public final class TranslatorEngine: ObservableObject {
         ocrBusy = false
         lock.unlock()
 
-        if mode == .audio { speech.start(language: language) }
+        speech.stop()
+        whisperx.stop()
+        if mode == .audio {
+            if asrBackend == .whisperx { whisperx.start(language: language) }
+            else { speech.start(language: language) }
+        }
         isRunning = true
         statusText = mode == .audio ? "Đang nghe…" : (self.action == .read ? "Đang đọc sub…" : "Đang quét chữ…")
     }
@@ -143,6 +160,7 @@ public final class TranslatorEngine: ObservableObject {
         frameRunning = false
         lock.unlock()
         speech.stop()
+        whisperx.stop()
         speaker.stop()
         remote?.stop()
         pending.removeAll()
@@ -267,10 +285,18 @@ public final class TranslatorEngine: ObservableObject {
     public func handleAudio(_ sampleBuffer: CMSampleBuffer) {
         lock.lock()
         let ok = frameRunning && frameMode == .audio
+        let backend = frameASR
+        let isolated = captureExcludesAppAudio
         lock.unlock()
-        // Đang đọc bản dịch thì bỏ qua âm thanh vào, tránh nhận lại chính giọng đọc.
+        guard ok else { return }
+        // ScreenCaptureKit excludes this process. Keep listening during TTS for system audio only.
         let speaking = remote?.isSpeaking ?? speaker.isSpeaking
-        if ok && !(speakTranslations && speaking) { speech.append(sampleBuffer) }
+        if backend == .whisperx {
+            if !isolated && speakTranslations && speaking { whisperx.interruptInput() }
+            else { whisperx.append(sampleBuffer) }
+        } else if !(speakTranslations && speaking) {
+            speech.append(sampleBuffer)
+        }
     }
 
     // MARK: - Dịch (main thread)

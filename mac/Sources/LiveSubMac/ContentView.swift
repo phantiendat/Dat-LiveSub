@@ -125,6 +125,15 @@ struct SettingsPanel: View {
                         .disabled(engine.isRunning)
                         Text(settings.subtitleAction.detail).font(.caption).foregroundStyle(.secondary)
                     }
+                    if settings.mode == .audio {
+                        Picker("Bộ nhận dạng", selection: $settings.asrBackend) {
+                            ForEach(ASRBackend.allCases) { Text($0.title).tag($0) }
+                        }.disabled(engine.isRunning)
+                        if settings.asrBackend == .whisperx {
+                            Text("WhisperX 3.8.6 · large-v3-turbo · dịch vụ local cổng \(SharedWhisperX.port). Không tải model trong app.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                     if settings.mode == .audio || settings.subtitleAction != .read {
                         Picker("Ngôn ngữ gốc", selection: $settings.language) {
                             ForEach(SourceLanguage.allCases) { Text($0.displayName).tag($0) }

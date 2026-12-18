@@ -412,15 +412,24 @@ final class AppController: ObservableObject {
             return
         }
         if settings.mode == .audio {
-            guard await SpeechTranscriber.requestAuthorization() else {
-                engine.setStatus("Chưa cấp quyền Nhận dạng giọng nói (Cài đặt hệ thống > Quyền riêng tư)")
-                return
+            if settings.asrBackend == .whisperx {
+                guard await SharedWhisperX.healthy() else {
+                    engine.setStatus("WhisperX chưa sẵn sàng. Bật server dùng chung cổng \(SharedWhisperX.port) hoặc chọn Apple Speech.")
+                    return
+                }
+            } else {
+                guard await SpeechTranscriber.requestAuthorization() else {
+                    engine.setStatus("Chưa cấp quyền Nhận dạng giọng nói (Cài đặt hệ thống > Quyền riêng tư)")
+                    return
+                }
             }
         }
         engine.start(mode: settings.mode, language: settings.language, translator: translator,
                      ocrInterval: settings.ocrInterval, stableFrames: settings.stableFrames,
                      roi: settings.activeROI, contextLines: settings.contextLines, action: settings.subtitleAction,
-                     autoROI: settings.roiIsAuto)
+                     autoROI: settings.roiIsAuto, asrBackend: settings.asrBackend,
+                     excludesAppAudio: settings.audioSourceID.isEmpty &&
+                        (settings.videoSourceID.hasPrefix("display:") || settings.videoSourceID.hasPrefix("window:")))
         if let remoteProblem {
             engine.setStatus("Không kết nối được máy ngoài (\(remoteProblem)). App tự thử nối lại; "
                              + "trong lúc chờ sẽ dịch trên máy này nếu đã cài model.")

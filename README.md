@@ -1,6 +1,6 @@
 # Dat-LiveSub
 
-Fork của [TA-LiveSub](https://github.com/AnhNgo18/TA-LiveSub), ưu tiên dịch trực tiếp trên Apple Silicon với oMLX/Gemma 4 E4B 8-bit và dịch vụ VieNeu v3 Turbo dùng chung. Xem [hướng dẫn macOS](mac/README.md) và [dịch vụ VieNeu](shared-vieneu/README.md). Nhánh phát triển, chưa nghiệm thu trên Mac; không yêu cầu tải lại weights từ mỗi app. Bản Windows được giữ nguyên.
+Fork của [TA-LiveSub](https://github.com/AnhNgo18/TA-LiveSub), ưu tiên dịch trực tiếp trên Apple Silicon với oMLX/Gemma 4 E4B 8-bit và dịch vụ VieNeu v3 Turbo dùng chung. Xem [hướng dẫn macOS](mac/README.md) và [dịch vụ VieNeu](shared-vieneu/README.md) và [WhisperX dùng chung](shared-whisperx/README.md) cho chế độ Âm thanh. Repo LiveSub không có extension trình duyệt; extension YouTube là tính năng của [TA-LiveDub](https://github.com/AnhNgo18/TA-LiveDub). Nhánh phát triển, chưa nghiệm thu trên Mac; không yêu cầu tải lại weights từ mỗi app. Bản Windows được giữ nguyên.
 
 ## Tài liệu upstream TA-LiveSub
 
