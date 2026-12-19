@@ -3,6 +3,23 @@ import CoreGraphics
 import Foundation
 import Security
 
+
+/// Read the existing oMLX credential only for its fixed local endpoint.
+public enum LocalOMLXAuth {
+    public static func key(for raw: String) -> String? {
+        guard let url = URL(string: raw), url.scheme == "http",
+              url.host == "127.0.0.1", url.port == 8000,
+              url.user == nil, url.password == nil else { return nil }
+        let file = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".omlx/settings.json")
+        guard let data = try? Data(contentsOf: file),
+              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let auth = root["auth"] as? [String: Any],
+              let key = auth["api_key"] as? String, !key.isEmpty else { return nil }
+        return key
+    }
+}
+
 public enum Keychain {
     static let service = "Dat-LiveSub"
 
@@ -197,7 +214,7 @@ public final class AppSettings: ObservableObject {
         switch backend {
         case .local:
             guard !localModel.isEmpty else { throw TranslatorError.server("Chưa nhập tên model local") }
-            return OpenAICompatibleTranslator(baseURL: localBaseURL, apiKey: nil, model: localModel, disableReasoning: true)
+            return OpenAICompatibleTranslator(baseURL: localBaseURL, apiKey: localProvider == .omlx ? LocalOMLXAuth.key(for: localBaseURL) : nil, model: localModel, disableReasoning: true)
         case .api:
             guard !apiKey.isEmpty else { throw TranslatorError.missingKey }
             guard !apiModel.isEmpty else { throw TranslatorError.server("Chưa nhập tên model") }

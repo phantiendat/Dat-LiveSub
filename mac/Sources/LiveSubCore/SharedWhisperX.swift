@@ -33,8 +33,8 @@ final class SharedWhisperXTranscriber {
     private let queue = DispatchQueue(label: "datlivesub.whisperx", qos: .userInitiated)
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 18
-        config.timeoutIntervalForResource = 22
+        config.timeoutIntervalForRequest = 90
+        config.timeoutIntervalForResource = 120
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
     }()
@@ -42,6 +42,7 @@ final class SharedWhisperXTranscriber {
                                        channels: 1, interleaved: false)!
     private var converter: AVAudioConverter?
     private var running = false
+    private var lease: Task<Void, Never>?
     private var generation = 0
     private var language = "en"
     private var frameRemainder: [Float] = []
@@ -62,6 +63,25 @@ final class SharedWhisperXTranscriber {
             reset()
             self.language = language.rawValue.hasPrefix("zh") ? "zh" : language.rawValue
             running = true
+            let url = URL(string: SharedWhisperX.base + "/session/" + UUID().uuidString)!
+            lease = Task {
+                func send(_ method: String) async {
+                    var request = URLRequest(url: url, timeoutInterval: 5)
+                    request.httpMethod = method
+                    _ = try? await URLSession.shared.data(for: request)
+                }
+                while !Task.isCancelled {
+                    await send("POST")
+                    do { try await Task.sleep(nanoseconds: 20_000_000_000) }
+                    catch { break }
+                }
+                // The lease also expires if the app crashes or this request is lost.
+                await Task.detached {
+                    var request = URLRequest(url: url, timeoutInterval: 5)
+                    request.httpMethod = "DELETE"
+                    _ = try? await URLSession.shared.data(for: request)
+                }.value
+            }
         }
     }
 
@@ -69,6 +89,8 @@ final class SharedWhisperXTranscriber {
 
     private func reset() {
         running = false
+        lease?.cancel()
+        lease = nil
         generation += 1
         active?.cancel(); active = nil
         pending = nil
@@ -170,7 +192,7 @@ final class SharedWhisperXTranscriber {
 
     private func send(_ bytes: Data) {
         guard running, let url = URL(string: SharedWhisperX.base + "/v1/transcribe?language=" + language) else { return }
-        var request = URLRequest(url: url, timeoutInterval: 18)
+        var request = URLRequest(url: url, timeoutInterval: 90)
         request.httpMethod = "POST"
         request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         request.httpBody = bytes

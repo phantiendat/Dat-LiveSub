@@ -38,7 +38,9 @@ struct OMLXRows: View {
             return
         }
         do {
-            let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 5))
+            var request = URLRequest(url: url, timeoutInterval: 5)
+            if let key = LocalOMLXAuth.key(for: base) { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+            let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                 status = "oMLX chưa sẵn sàng hoặc cần cấu hình lại server."
                 return

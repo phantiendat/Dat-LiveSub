@@ -137,7 +137,7 @@ public enum LocalProvider: String, CaseIterable, Identifiable {
         case .builtin: return "local"
         case .lmstudio: return ""
         case .ollama: return "gemma3:4b"
-        case .omlx: return ""
+        case .omlx: return "gemma-4-e4b-it-8bit"
         }
     }
     public var suggestedModels: [String] {
